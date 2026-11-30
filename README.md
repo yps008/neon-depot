@@ -7,8 +7,8 @@ You enter your holdings yourself: there is no connection to a bank or broker, an
 
 > **Price data display only, not investment advice.**
 
-![NEON//DEPOT](docs/screenshot-en.png)
-<sub>Screenshot with a made-up demo portfolio.</sub>
+![NEON//DEPOT demo](docs/demo.gif)
+<sub>Demo with a made-up portfolio · [full-size screenshot](docs/screenshot-en.png)</sub>
 
 ## Features
 
@@ -106,6 +106,10 @@ Backing up this folder is enough. On Proxmox, simply add the container to your `
 ## Tech
 
 Python 3.13 · FastAPI · httpx · vanilla JS/SVG, with no external libraries or CDNs in the browser.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📖 README (install, usage, FAQ)
+    url: https://github.com/yps008/neon-depot#readme
+    about: Please check the README first / Bitte zuerst das README lesen.

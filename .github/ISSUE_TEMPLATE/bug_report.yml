@@ -1,0 +1,50 @@
+name: 🐞 Bug report / Fehler melden
+description: Something does not work as expected / Etwas funktioniert nicht wie erwartet
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! English or German is fine. / Danke für die Meldung! Deutsch oder Englisch ist beides okay.
+        **Please do not post your real holdings or passwords. / Bitte keine echten Depotwerte oder Passwörter posten.**
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Was ist passiert?
+      placeholder: e.g. the chart stays empty for symbol XYZ / z. B. Chart bleibt bei Symbol XYZ leer
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Schritte zum Nachstellen
+      placeholder: |
+        1. Open ✎ Edit
+        2. Add symbol …
+        3. …
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installation
+      options:
+        - Proxmox one-liner (install.sh)
+        - Docker compose
+        - Other / Andere
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      placeholder: e.g. v1.0.0 (cd /opt/neon-depot && git log -1 --oneline)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "Output of / Ausgabe von: docker compose logs --tail 50 (in /opt/neon-depot)"
+      render: text
+  - type: input
+    id: browser
+    attributes:
+      label: Browser / device (if UI issue) / Browser / Gerät (bei Anzeigefehlern)
+      placeholder: e.g. Safari on iPhone, Chrome on Windows

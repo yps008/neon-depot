@@ -7,8 +7,8 @@ Du trägst deine Positionen selbst ein: Es gibt keine Verbindung zu Bank oder Br
 
 > **Nur Anzeige von Kursdaten, keine Anlageberatung.**
 
-![NEON//DEPOT](docs/screenshot-de.png)
-<sub>Screenshot mit einem erfundenen Beispieldepot.</sub>
+![NEON//DEPOT Demo](docs/demo.gif)
+<sub>Demo mit einem erfundenen Beispieldepot (englische Oberfläche, umschaltbar) · [Screenshot auf Deutsch](docs/screenshot-de.png)</sub>
 
 ## Funktionen
 
@@ -102,6 +102,10 @@ Für ein Backup reicht diese Mappe. Bei Proxmox den Container einfach in den `vz
 ## Technik
 
 Python 3.13 · FastAPI · httpx · Vanilla JS/SVG, ohne externe Bibliotheken oder CDNs im Browser.
+
+## Änderungen
+
+Siehe [CHANGELOG.md](CHANGELOG.md) (Englisch).
 
 ## Lizenz
 

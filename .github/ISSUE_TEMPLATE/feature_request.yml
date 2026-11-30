@@ -1,0 +1,25 @@
+name: ✨ Feature request / Wunsch
+description: Suggest an idea / Eine Idee vorschlagen
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome! English or German is fine. / Ideen sind willkommen! Deutsch oder Englisch ist beides okay.
+        Note: NEON//DEPOT only displays price data. It will not give investment advice or connect to brokers for trading.
+        Hinweis: NEON//DEPOT zeigt nur Kursdaten an. Anlageberatung oder Handel über Broker sind nicht vorgesehen.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like? / Was wünschst du dir?
+      placeholder: e.g. show dividends per holding / z. B. Dividenden je Position anzeigen
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it useful? / Wofür ist das nützlich?
+  - type: textarea
+    id: extra
+    attributes:
+      label: Mockups, examples, links / Skizzen, Beispiele, Links
