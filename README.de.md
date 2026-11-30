@@ -34,23 +34,24 @@ In der **Shell des Proxmox-Hosts** ausführen:
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/yps008/neon-depot/main/install.sh)"
 ```
 
-Das Script fragt (auf Deutsch oder Englisch, je nach Shell-Sprache, erzwingbar mit `UI_LANG=de`) nach Container-ID, Speicher, IP (DHCP oder fest) und einem optionalen Passwort. Danach legt es einen **unprivilegierten Debian-LXC** an (Standard: 1 Kern, 512 MB RAM, 4 GB), installiert Docker und startet das Dashboard auf Port 80.
+Das Script fragt (auf Deutsch oder Englisch, je nach Shell-Sprache, erzwingbar mit `UI_LANG=de`) nach Container-ID, Speicher, IP (DHCP oder fest) und einem optionalen Passwort (Eingabe als `*`, wird zweimal abgefragt). Danach legt es einen **unprivilegierten Debian-LXC** an (Standard: 1 Kern, 512 MB RAM, 4 GB), installiert Docker und startet das Dashboard auf Port 80.
 
-Ohne Rückfragen, alle Werte vorgegeben:
+Komplett ohne Rückfragen mit `AUTO=1` (alles nicht Gesetzte bekommt den Standardwert):
 
 ```bash
-CTID=120 CT_IP=192.168.1.50/24 CT_GW=192.168.1.1 DEPOT_PASSWORD=geheim \
+AUTO=1 CTID=120 CT_IP=192.168.1.50/24 CT_GW=192.168.1.1 DEPOT_PASSWORD=geheim \
   bash -c "$(curl -fsSL https://raw.githubusercontent.com/yps008/neon-depot/main/install.sh)"
 ```
 
 | Variable | Standard | Bedeutung |
 |---|---|---|
+| `AUTO` | `0` | `1` = keine Rückfragen, Standardwerte für alles nicht Gesetzte |
 | `CTID` | nächste freie ID | Container-ID |
 | `CT_NAME` | `neon-depot` | Hostname |
 | `STORAGE` | `local-lvm` | Speicher für die Container-Platte |
 | `DISK_GB` / `CORES` / `RAM_MB` | `4` / `1` / `512` | Ressourcen |
 | `BRIDGE` | `vmbr0` | Netzwerk-Bridge |
-| `CT_IP` / `CT_GW` | `dhcp` / – | z. B. `192.168.1.50/24` und Gateway |
+| `CT_IP` / `CT_GW` | `dhcp` / Standard-Route | z. B. `192.168.1.50/24` und Gateway (an dein Netz anpassen) |
 | `DEPOT_PASSWORD` | leer | Passwort fürs Dashboard (Benutzer `depot`), leer = kein Login |
 
 **Update** (deine Daten bleiben erhalten):

@@ -34,23 +34,24 @@ Run this in the **Proxmox host shell**:
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/yps008/neon-depot/main/install.sh)"
 ```
 
-The script asks for the container ID, storage, IP (DHCP or static) and an optional password, in English or German depending on your shell locale (force it with `UI_LANG=en`). It then creates an **unprivileged Debian LXC** (default: 1 core, 512 MB RAM, 4 GB disk), installs Docker and starts the dashboard on port 80.
+The script asks for the container ID, storage, IP (DHCP or static) and an optional password (shown as `*`, entered twice), in English or German depending on your shell locale (force it with `UI_LANG=en`). It then creates an **unprivileged Debian LXC** (default: 1 core, 512 MB RAM, 4 GB disk), installs Docker and starts the dashboard on port 80.
 
-Non-interactive, with all values preset:
+Fully non-interactive with `AUTO=1` (anything not set uses the default):
 
 ```bash
-CTID=120 CT_IP=192.168.1.50/24 CT_GW=192.168.1.1 DEPOT_PASSWORD=secret \
+AUTO=1 CTID=120 CT_IP=192.168.1.50/24 CT_GW=192.168.1.1 DEPOT_PASSWORD=secret \
   bash -c "$(curl -fsSL https://raw.githubusercontent.com/yps008/neon-depot/main/install.sh)"
 ```
 
 | Variable | Default | Meaning |
 |---|---|---|
+| `AUTO` | `0` | `1` = no prompts, use defaults for everything not set |
 | `CTID` | next free ID | Container ID |
 | `CT_NAME` | `neon-depot` | Hostname |
 | `STORAGE` | `local-lvm` | Storage for the container disk |
 | `DISK_GB` / `CORES` / `RAM_MB` | `4` / `1` / `512` | Resources |
 | `BRIDGE` | `vmbr0` | Network bridge |
-| `CT_IP` / `CT_GW` | `dhcp` / – | e.g. `192.168.1.50/24` and gateway |
+| `CT_IP` / `CT_GW` | `dhcp` / default route | e.g. `192.168.1.50/24` and gateway (adjust to your network) |
 | `DEPOT_PASSWORD` | empty | Dashboard password (user `depot`), empty = no login |
 | `UI_LANG` | from locale | Installer language: `en` or `de` |
 

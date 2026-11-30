@@ -6,8 +6,9 @@
 #   Install:  bash -c "$(curl -fsSL https://raw.githubusercontent.com/yps008/neon-depot/main/install.sh)"
 #   Update:   bash -c "$(curl -fsSL https://raw.githubusercontent.com/yps008/neon-depot/main/install.sh)" -- update <CTID>
 #
-# Alle Werte lassen sich per Umgebungsvariable vorgeben / all values can be preset via env vars:
-#   CTID=120 CT_IP=192.168.1.50/24 CT_GW=192.168.1.1 DEPOT_PASSWORD=secret bash install.sh
+# Alle Werte lassen sich per Umgebungsvariable vorgeben / all values can be preset via env vars.
+# AUTO=1: keine Rueckfragen, nicht gesetzte Werte = Standard / no prompts, unset values = defaults:
+#   AUTO=1 CTID=120 CT_IP=192.168.1.50/24 CT_GW=192.168.1.1 DEPOT_PASSWORD=secret bash install.sh
 # Sprache / language: UI_LANG=de|en (Standard: aus der Shell-Locale / default: from shell locale)
 set -euo pipefail
 
@@ -46,7 +47,7 @@ read_secret() { # Eingabe mit Sternchen / input shown as asterisks; Ergebnis in 
 ask()  { # ask VAR "Frage" "Standard" [secret]
   local var=$1 q=$2 def=$3 secret=${4:-} val="" first
   if [[ -n "${!var+x}" && ( -n "${!var}" || "$var" == DEPOT_PASSWORD ) ]]; then return; fi
-  if [[ -t 0 ]]; then
+  if [[ "${AUTO:-0}" != 1 && -t 0 ]]; then
     if [[ -n "$secret" ]]; then
       while true; do
         read_secret "${P}?${N} $q: "; first=$SECRET
@@ -100,6 +101,9 @@ ask DEPOT_PASSWORD "$(L 'Passwort fuer das Dashboard (leer = kein Login)' 'Dashb
 pct status "$CTID" &>/dev/null && die "$(L "CT $CTID existiert bereits." "CT $CTID already exists.")"
 NET="name=eth0,bridge=${BRIDGE},ip=${CT_IP}"
 [[ "$CT_IP" != "dhcp" ]] && NET+=",gw=${CT_GW}"
+[[ -n "$STORAGE" ]] || die "$(L 'Kein Speicher fuer Container gefunden (STORAGE setzen).' 'No container storage found (set STORAGE).')"
+LOGIN=$(if [[ -n "$DEPOT_PASSWORD" ]]; then L 'an' 'on'; else L 'aus' 'off'; fi)
+msg "$(L 'Einstellungen' 'Settings'): CT ${CTID} · ${CT_NAME} · ${STORAGE} ${DISK_GB} GB · ${CORES} CPU · ${RAM_MB} MB · ${BRIDGE} · IP ${CT_IP}${CT_GW:+ (GW ${CT_GW})} · Login ${LOGIN}"
 
 # ---------- Debian-Vorlage / template ----------
 msg "$(L 'Suche aktuelle Debian-Vorlage ...' 'Looking for the latest Debian template ...')"
