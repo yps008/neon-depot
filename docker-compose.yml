@@ -1,0 +1,15 @@
+services:
+  neon-depot:
+    build: .
+    image: neon-depot:latest
+    container_name: neon-depot
+    restart: unless-stopped
+    ports:
+      - "${DEPOT_PORT:-80}:8080"
+    volumes:
+      - ./data:/data
+    environment:
+      - TZ=${TZ:-Europe/Berlin}
+      # Optionales Login: Passwort in .env setzen (DEPOT_PASSWORD=...), Benutzer standardmaessig "depot"
+      - DEPOT_USER=${DEPOT_USER:-depot}
+      - DEPOT_PASSWORD=${DEPOT_PASSWORD:-}
