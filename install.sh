@@ -29,12 +29,35 @@ C='\033[1;36m'; P='\033[1;35m'; G='\033[1;32m'; R='\033[1;31m'; N='\033[0m'
 msg()  { echo -e "${C}==>${N} $*"; }
 ok()   { echo -e "${G}✔${N} $*"; }
 die()  { echo -e "${R}✘ $*${N}" >&2; exit 1; }
-ask()  { # ask VAR "Frage" "Standard" [silent]
-  local var=$1 q=$2 def=$3 silent=${4:-} val=""
+read_secret() { # Eingabe mit Sternchen / input shown as asterisks; Ergebnis in SECRET
+  local ch
+  SECRET=""
+  printf '%b' "$1"
+  while IFS= read -rsn1 ch; do
+    [[ -z "$ch" ]] && break                                  # Enter
+    if [[ "$ch" == $'\177' || "$ch" == $'\b' ]]; then         # Backspace
+      if [[ -n "$SECRET" ]]; then SECRET=${SECRET%?}; printf '\b \b'; fi
+    else
+      SECRET+=$ch; printf '*'
+    fi
+  done
+  echo
+}
+ask()  { # ask VAR "Frage" "Standard" [secret]
+  local var=$1 q=$2 def=$3 secret=${4:-} val="" first
   if [[ -n "${!var+x}" && ( -n "${!var}" || "$var" == DEPOT_PASSWORD ) ]]; then return; fi
   if [[ -t 0 ]]; then
-    if [[ -n "$silent" ]]; then read -rsp "$(echo -e "${P}?${N} $q: ")" val || true; echo
-    else read -rp "$(echo -e "${P}?${N} $q [${def}]: ")" val || true; fi
+    if [[ -n "$secret" ]]; then
+      while true; do
+        read_secret "${P}?${N} $q: "; first=$SECRET
+        [[ -z "$first" ]] && break
+        read_secret "${P}?${N} $(L 'Passwort wiederholen' 'Repeat password'): "
+        [[ "$SECRET" == "$first" ]] && { val=$first; break; }
+        echo -e "${R}✘${N} $(L 'Passwoerter stimmen nicht ueberein, bitte nochmal.' 'Passwords do not match, please try again.')"
+      done
+    else
+      read -rp "$(echo -e "${P}?${N} $q [${def}]: ")" val || true
+    fi
   fi
   printf -v "$var" '%s' "${val:-$def}"
 }
