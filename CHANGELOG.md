@@ -9,6 +9,10 @@ All notable changes to NEON//DEPOT. Format based on [Keep a Changelog](https://k
 - Issue templates for bug reports and feature requests (EN/DE)
 - This changelog
 
+### Fixed
+- Chart time-axis labels no longer overlap on narrow (phone) screens
+- Search results show security types in the interface language (e.g. "Equity" instead of "Aktie")
+
 ## [1.0.0] - 2026-11-30
 
 First public release.

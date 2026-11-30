@@ -290,9 +290,10 @@ function drawChart(q, pos) {
     if (state.range === "5d") return d.toLocaleDateString(loc, { weekday: "short", day: "2-digit" });
     return d.toLocaleDateString(loc, { month: "short", year: "2-digit" });
   };
-  for (let k = 0; k <= 4; k++) {
-    const i = Math.round(((pts.length - 1) * k) / 4);
-    grid += `<text x="${X(i)}" y="${H - 6}" fill="#8a8db3" font-size="11" text-anchor="${k === 0 ? "start" : k === 4 ? "end" : "middle"}" font-family="var(--mono)">${fmtT(pts[i][0])}</text>`;
+  const nX = W < 520 ? 2 : 4; // schmale Bildschirme: weniger Zeitachsen-Beschriftungen, damit nichts ueberlappt
+  for (let k = 0; k <= nX; k++) {
+    const i = Math.round(((pts.length - 1) * k) / nX);
+    grid += `<text x="${X(i)}" y="${H - 6}" fill="#8a8db3" font-size="11" text-anchor="${k === 0 ? "start" : k === nX ? "end" : "middle"}" font-family="var(--mono)">${fmtT(pts[i][0])}</text>`;
   }
   const refLine = ref != null ? `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(ref)}" y2="${Y(ref)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="4 4"/>` : "";
   let buy = "";
@@ -393,7 +394,7 @@ $("#q").oninput = () => {
   if (v.length < 2) { $("#sugg").hidden = true; return; }
   st = setTimeout(async () => {
     try {
-      const res = await api("/api/search?q=" + encodeURIComponent(v));
+      const res = await api("/api/search?q=" + encodeURIComponent(v) + "&lang=" + UI);
       const ul = $("#sugg");
       ul.innerHTML = res.map((r, i) => `<li data-i="${i}"><b>${esc(r.symbol)}</b><span>${esc(r.name)}</span><small>${esc(r.type)} · ${esc(r.exchange)}</small></li>`).join("") || `<li class="muted">${t("notFound")}</li>`;
       ul.hidden = false;

@@ -342,11 +342,11 @@ async def history(symbol: str, range: str = Query("1d")):
 
 
 @app.get("/api/search")
-async def search(q: str = Query(min_length=1)):
+async def search(q: str = Query(min_length=1), lang: str = Query("de", pattern="^(de|en)$")):
     try:
         r = await client.get(
             "https://query2.finance.yahoo.com/v1/finance/search",
-            params={"q": q, "quotesCount": 10, "newsCount": 0, "lang": "de-DE", "region": "DE"},
+            params={"q": q, "quotesCount": 10, "newsCount": 0, **({"lang": "de-DE", "region": "DE"} if lang == "de" else {"lang": "en-US", "region": "US"})},
         )
         r.raise_for_status()
         items = r.json().get("quotes", [])
