@@ -57,7 +57,7 @@ async def basic_auth(request, call_next):
                 ok = False
         if not ok:
             from fastapi.responses import Response
-            return Response("Login erforderlich", 401, {"WWW-Authenticate": 'Basic realm="NEON//DEPOT", charset="UTF-8"'})
+            return Response("Login erforderlich / Login required", 401, {"WWW-Authenticate": 'Basic realm="NEON//DEPOT", charset="UTF-8"'})
     return await call_next(request)
 
 

@@ -53,6 +53,7 @@ body {
 .dot.err { background: var(--down); box-shadow: 0 0 10px var(--down); }
 @keyframes pulse { 50% { opacity: 0.35; } }
 
+.uilang button { padding: 0.32rem 0.55rem; font-size: 0.72rem; }
 .btn { background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 0.5rem 0.95rem; font: inherit; font-size: 0.9rem; cursor: pointer; transition: 0.2s; }
 .btn:hover { border-color: var(--cyan); box-shadow: 0 0 14px rgba(0, 240, 255, 0.35); }
 .btn.glow { border-color: var(--pink); color: #fff; background: linear-gradient(90deg, rgba(255, 43, 214, 0.25), rgba(138, 92, 255, 0.25)); box-shadow: 0 0 16px rgba(255, 43, 214, 0.35); }
@@ -182,7 +183,7 @@ footer { padding-bottom: calc(1.6rem + env(safe-area-inset-bottom)); }
   .brand { font-size: 1.05rem; letter-spacing: 0.08em; }
   .logo { width: 24px; height: 24px; }
   .btn { padding: 0.45rem 0.75rem; }
-  #editBtn { margin-left: auto; }
+  .uilang { margin-left: auto; }
   #editBtn .lbl { display: none; }
   .status { order: 3; width: 100%; margin-left: 0; font-size: 0.75rem; }
 

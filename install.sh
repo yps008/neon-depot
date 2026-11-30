@@ -1,13 +1,21 @@
 #!/usr/bin/env bash
-# NEON//DEPOT - Installer fuer Proxmox VE
+# NEON//DEPOT - Installer fuer Proxmox VE / installer for Proxmox VE
 # Legt einen unprivilegierten Debian-LXC mit Docker an und startet das Dashboard darin.
+# Creates an unprivileged Debian LXC with Docker and starts the dashboard inside.
 #
-#   Installieren:  bash -c "$(curl -fsSL https://raw.githubusercontent.com/yps008/neon-depot/main/install.sh)"
-#   Aktualisieren: bash -c "$(curl -fsSL https://raw.githubusercontent.com/yps008/neon-depot/main/install.sh)" -- update <CTID>
+#   Install:  bash -c "$(curl -fsSL https://raw.githubusercontent.com/yps008/neon-depot/main/install.sh)"
+#   Update:   bash -c "$(curl -fsSL https://raw.githubusercontent.com/yps008/neon-depot/main/install.sh)" -- update <CTID>
 #
-# Alle Werte lassen sich vorab per Umgebungsvariable setzen (dann ohne Rueckfrage), z. B.:
-#   CTID=120 CT_IP=192.168.1.50/24 CT_GW=192.168.1.1 bash install.sh
+# Alle Werte lassen sich per Umgebungsvariable vorgeben / all values can be preset via env vars:
+#   CTID=120 CT_IP=192.168.1.50/24 CT_GW=192.168.1.1 DEPOT_PASSWORD=secret bash install.sh
+# Sprache / language: UI_LANG=de|en (Standard: aus der Shell-Locale / default: from shell locale)
 set -euo pipefail
+
+# Sprache bestimmen, bevor die Locale unten neutral gesetzt wird / detect language before resetting locale
+if [[ -z "${UI_LANG:-}" ]]; then
+  case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in de*) UI_LANG=de ;; *) UI_LANG=en ;; esac
+fi
+L() { if [[ "$UI_LANG" == de ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
 
 # Host-Locale (z. B. de_DE) gibt es im frischen Debian-LXC nicht -> neutrale UTF-8-Locale fuer alle pct-exec-Aufrufe
 export LC_ALL=C.UTF-8 LANG=C.UTF-8
@@ -21,23 +29,26 @@ C='\033[1;36m'; P='\033[1;35m'; G='\033[1;32m'; R='\033[1;31m'; N='\033[0m'
 msg()  { echo -e "${C}==>${N} $*"; }
 ok()   { echo -e "${G}✔${N} $*"; }
 die()  { echo -e "${R}✘ $*${N}" >&2; exit 1; }
-ask()  { # ask VAR "Frage" "Standard"
-  local var=$1 q=$2 def=$3 val
-  if [[ -n "${!var:-}" ]]; then return; fi
-  if [[ -t 0 ]]; then read -rp "$(echo -e "${P}?${N} $q [${def}]: ")" val || true; fi
+ask()  { # ask VAR "Frage" "Standard" [silent]
+  local var=$1 q=$2 def=$3 silent=${4:-} val=""
+  if [[ -n "${!var+x}" && ( -n "${!var}" || "$var" == DEPOT_PASSWORD ) ]]; then return; fi
+  if [[ -t 0 ]]; then
+    if [[ -n "$silent" ]]; then read -rsp "$(echo -e "${P}?${N} $q: ")" val || true; echo
+    else read -rp "$(echo -e "${P}?${N} $q [${def}]: ")" val || true; fi
+  fi
   printf -v "$var" '%s' "${val:-$def}"
 }
 
-[[ $EUID -eq 0 ]] || die "Bitte als root auf dem Proxmox-Host ausfuehren."
-command -v pct >/dev/null || die "pct nicht gefunden - das Script laeuft nur auf einem Proxmox-VE-Host."
+[[ $EUID -eq 0 ]] || die "$(L 'Bitte als root auf dem Proxmox-Host ausfuehren.' 'Please run as root on the Proxmox host.')"
+command -v pct >/dev/null || die "$(L 'pct nicht gefunden - das Script laeuft nur auf einem Proxmox-VE-Host.' 'pct not found - this script only runs on a Proxmox VE host.')"
 
-# ---------- Update-Modus ----------
+# ---------- Update ----------
 if [[ "${1:-}" == "update" ]]; then
   CTID="${2:-${CTID:-}}"
-  [[ -n "$CTID" ]] || die "Aufruf: bash -c \"\$(curl -fsSL $RAW_URL)\" -- update <CTID>"
-  msg "Aktualisiere NEON//DEPOT in CT $CTID ..."
+  [[ -n "$CTID" ]] || die "$(L 'Aufruf' 'Usage'): bash -c \"\$(curl -fsSL $RAW_URL)\" -- update <CTID>"
+  msg "$(L "Aktualisiere NEON//DEPOT in CT $CTID ..." "Updating NEON//DEPOT in CT $CTID ...")"
   pct exec "$CTID" -- bash -c "cd $APP_DIR && git pull --ff-only && docker compose up -d --build && docker image prune -f >/dev/null"
-  ok "Aktualisiert. Deine Daten in $APP_DIR/data bleiben erhalten."
+  ok "$(L "Aktualisiert. Deine Daten in $APP_DIR/data bleiben erhalten." "Updated. Your data in $APP_DIR/data is kept.")"
   exit 0
 fi
 
@@ -46,42 +57,42 @@ echo -e "${C}
  | \\| | __/ _ \\| \\| | / / / / |   \\| __| _ \\/ _ \\_   _|
  | .\` | _| (_) | .\` |/ / / /  | |) | _||  _/ (_) || |
  |_|\\_|___\\___/|_|\\_/_/ /_/   |___/|___|_|  \\___/ |_|
-${N}  Portfolio-Dashboard fuer Proxmox · nur Anzeige, keine Anlageberatung
+${N}  $(L 'Portfolio-Dashboard fuer Proxmox · nur Anzeige, keine Anlageberatung' 'Portfolio dashboard for Proxmox · display only, not investment advice')
 "
 
-# ---------- Einstellungen ----------
+# ---------- Einstellungen / settings ----------
 NEXTID=$(pvesh get /cluster/nextid)
 DEF_STORAGE=$(pvesm status -content rootdir 2>/dev/null | awk 'NR>1 && $3=="active"{print $1}' | grep -x local-lvm || pvesm status -content rootdir | awk 'NR>1 && $3=="active"{print $1; exit}')
-ask CTID      "Container-ID"                          "$NEXTID"
-ask CT_NAME   "Hostname"                              "neon-depot"
-ask STORAGE   "Speicher fuer die Container-Platte"    "$DEF_STORAGE"
-ask DISK_GB   "Plattengroesse in GB"                  "4"
-ask CORES     "CPU-Kerne"                             "1"
-ask RAM_MB    "RAM in MB"                             "512"
-ask BRIDGE    "Netzwerk-Bridge"                       "vmbr0"
-ask CT_IP     "IP-Adresse (dhcp oder z. B. 192.168.1.50/24)" "dhcp"
+ask CTID      "$(L 'Container-ID' 'Container ID')"                                  "$NEXTID"
+ask CT_NAME   "Hostname"                                                            "neon-depot"
+ask STORAGE   "$(L 'Speicher fuer die Container-Platte' 'Storage for the container disk')" "$DEF_STORAGE"
+ask DISK_GB   "$(L 'Plattengroesse in GB' 'Disk size in GB')"                        "4"
+ask CORES     "$(L 'CPU-Kerne' 'CPU cores')"                                         "1"
+ask RAM_MB    "$(L 'RAM in MB' 'RAM in MB')"                                         "512"
+ask BRIDGE    "$(L 'Netzwerk-Bridge' 'Network bridge')"                              "vmbr0"
+ask CT_IP     "$(L 'IP-Adresse (dhcp oder z. B. 192.168.1.50/24)' 'IP address (dhcp or e.g. 192.168.1.50/24)')" "dhcp"
 if [[ "$CT_IP" != "dhcp" ]]; then ask CT_GW "Gateway" "$(ip route | awk '/default/{print $3; exit}')"; fi
-ask DEPOT_PASSWORD "Passwort fuer das Dashboard (leer = kein Login)" ""
+ask DEPOT_PASSWORD "$(L 'Passwort fuer das Dashboard (leer = kein Login)' 'Dashboard password (empty = no login)')" "" silent
 
-pct status "$CTID" &>/dev/null && die "CT $CTID existiert bereits."
+pct status "$CTID" &>/dev/null && die "$(L "CT $CTID existiert bereits." "CT $CTID already exists.")"
 NET="name=eth0,bridge=${BRIDGE},ip=${CT_IP}"
 [[ "$CT_IP" != "dhcp" ]] && NET+=",gw=${CT_GW}"
 
-# ---------- Debian-Vorlage ----------
-msg "Suche aktuelle Debian-Vorlage ..."
+# ---------- Debian-Vorlage / template ----------
+msg "$(L 'Suche aktuelle Debian-Vorlage ...' 'Looking for the latest Debian template ...')"
 pveam update >/dev/null
 TEMPLATE=$(pveam available --section system | awk '{print $2}' | grep -E '^debian-13-standard_.*_amd64' | sort -V | tail -1)
 [[ -n "$TEMPLATE" ]] || TEMPLATE=$(pveam available --section system | awk '{print $2}' | grep -E '^debian-12-standard_.*_amd64' | sort -V | tail -1)
-[[ -n "$TEMPLATE" ]] || die "Keine Debian-Vorlage gefunden."
+[[ -n "$TEMPLATE" ]] || die "$(L 'Keine Debian-Vorlage gefunden.' 'No Debian template found.')"
 TSTORE="${TEMPLATE_STORAGE:-local}"
 if ! pveam list "$TSTORE" | grep -q "$TEMPLATE"; then
-  msg "Lade $TEMPLATE ..."
+  msg "$(L 'Lade' 'Downloading') $TEMPLATE ..."
   pveam download "$TSTORE" "$TEMPLATE" >/dev/null
 fi
-ok "Vorlage: $TEMPLATE"
+ok "$(L 'Vorlage' 'Template'): $TEMPLATE"
 
 # ---------- Container ----------
-msg "Lege CT $CTID ($CT_NAME) an ..."
+msg "$(L "Lege CT $CTID ($CT_NAME) an ..." "Creating CT $CTID ($CT_NAME) ...")"
 pct create "$CTID" "${TSTORE}:vztmpl/${TEMPLATE}" \
   --hostname "$CT_NAME" --cores "$CORES" --memory "$RAM_MB" --swap 512 \
   --rootfs "${STORAGE}:${DISK_GB}" --net0 "$NET" \
@@ -89,17 +100,17 @@ pct create "$CTID" "${TSTORE}:vztmpl/${TEMPLATE}" \
   --onboot 1 --ostype debian --timezone host \
   --description "NEON//DEPOT - ${REPO_URL%.git}" >/dev/null
 pct start "$CTID"
-ok "Container laeuft."
+ok "$(L 'Container laeuft.' 'Container is running.')"
 
-msg "Warte auf Netzwerk ..."
+msg "$(L 'Warte auf Netzwerk ...' 'Waiting for network ...')"
 for i in $(seq 1 30); do
   pct exec "$CTID" -- getent hosts deb.debian.org &>/dev/null && break
   sleep 2
-  [[ $i -eq 30 ]] && die "Container hat kein Netzwerk/DNS."
+  [[ $i -eq 30 ]] && die "$(L 'Container hat kein Netzwerk/DNS.' 'Container has no network/DNS.')"
 done
 
-# ---------- Docker + App im Container ----------
-msg "Installiere Docker und NEON//DEPOT (dauert ein paar Minuten) ..."
+# ---------- Docker + App ----------
+msg "$(L 'Installiere Docker und NEON//DEPOT (dauert ein paar Minuten) ...' 'Installing Docker and NEON//DEPOT (takes a few minutes) ...')"
 pct exec "$CTID" -- env REPO_URL="$REPO_URL" APP_DIR="$APP_DIR" DEPOT_PASSWORD="$DEPOT_PASSWORD" bash -euo pipefail -c '
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
@@ -125,8 +136,9 @@ for i in $(seq 1 20); do
   sleep 2
 done
 echo
-ok "NEON//DEPOT ist bereit:  ${C}http://${IP}${N}"
-[[ -n "$DEPOT_PASSWORD" ]] && echo -e "   Login: Benutzer ${C}depot${N}, Passwort wie eingegeben."
-echo -e "   Positionen unter ✎ Bearbeiten eintragen (Suche per Name, Kuerzel oder ISIN)."
-echo -e "   Update spaeter mit:"
+ok "$(L 'NEON//DEPOT ist bereit' 'NEON//DEPOT is ready'):  ${C}http://${IP}${N}"
+if [[ -n "$DEPOT_PASSWORD" ]]; then echo -e "   Login: $(L 'Benutzer' 'user') ${C}depot${N}, $(L 'Passwort wie eingegeben.' 'password as entered.')"; fi
+echo -e "   $(L 'Positionen unter ✎ Bearbeiten eintragen (Suche per Name, Kuerzel oder ISIN).' 'Add holdings via ✎ Edit (search by name, ticker or ISIN).')"
+echo -e "   $(L 'Sprache oben rechts umschalten: DE / EN.' 'Switch language top right: DE / EN.')"
+echo -e "   $(L 'Update spaeter mit' 'Update later with'):"
 echo -e "   ${C}bash -c \"\$(curl -fsSL ${RAW_URL})\" -- update ${CTID}${N}"

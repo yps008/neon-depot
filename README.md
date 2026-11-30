@@ -1,108 +1,111 @@
 # NEON//DEPOT
 
-Ein schlankes, selbst gehostetes **Portfolio-Dashboard im Neon-Look** für Proxmox, Docker und das Heimnetz.
-Du trägst deine Positionen selbst ein: Es gibt keine Verbindung zu Bank oder Broker, und niemand bekommt Zugriff auf dein Geld.
+🇬🇧 **English** · 🇩🇪 [Deutsch](README.de.md)
 
-> **Nur Anzeige von Kursdaten, keine Anlageberatung.**
+A lean, self-hosted **portfolio dashboard with a neon look** for Proxmox, Docker and your home network.
+You enter your holdings yourself: there is no connection to a bank or broker, and nobody gets access to your money.
 
-![NEON//DEPOT Desktop](docs/screenshot-desktop.png)
-<sub>Screenshot mit einem erfundenen Beispieldepot.</sub>
+> **Price data display only, not investment advice.**
 
-## Funktionen
+![NEON//DEPOT](docs/screenshot-en.png)
+<sub>Screenshot with a made-up demo portfolio.</sub>
 
-- **Live-Kurse** für Aktien, ETFs, Fonds, Indizes, Devisen und Krypto, Aktualisierung jede Minute
-- **Gesamtdepot**: Wert, Tagesveränderung, Gewinn/Verlust und Verlauf über 1 Tag bis 5 Jahre (rückgerechnet mit dem heutigen Bestand)
-- **Fremdwährungen** (USD, CHF, GBP …) werden automatisch in Euro umgerechnet
-- **Chart je Position** mit Linie für den Einstand
-- **Aufteilung** nach Position und nach Handelswährung
-- **News je Position** auf Deutsch und Englisch (Google News und Yahoo), filterbar
-- **Laufband** mit frei wählbaren Indizes und Kursen (DAX, S&P 500, EUR/USD, Bitcoin, Gold …)
-- **Suche** nach Name, Kürzel oder **ISIN**
-- **Handy-tauglich**, lässt sich auf dem iPhone über „Zum Home-Bildschirm“ als Vollbild-App ablegen
-- Speichert jeden Tag den echten Depotwert (`data/history.json`)
-- Optionales **Login** per Passwort
-- Kein API-Schlüssel, keine Datenbank: eine JSON-Datei, ein Container, etwa 60 MB RAM
+## Features
 
-## Installation auf Proxmox VE (Einzeiler)
+- **Live quotes** for stocks, ETFs, funds, indices, FX and crypto, refreshed every minute
+- **Total portfolio**: value, daily change, profit/loss and a 1-day to 5-year chart (back-calculated with your current shares)
+- **Foreign currencies** (USD, CHF, GBP …) are converted to euros automatically
+- **Chart per holding** with a cost-basis line
+- **Allocation** by holding and by trading currency
+- **News per holding** in German and English (Google News and Yahoo), filterable
+- **Ticker tape** with any indices and quotes you like (DAX, S&P 500, EUR/USD, Bitcoin, gold …)
+- **Search** by name, ticker or **ISIN**
+- **English / German interface**, switchable top right (starts in your browser language)
+- **Mobile friendly**: on the iPhone, “Add to Home Screen” turns it into a full-screen app
+- Records the real portfolio value once per day (`data/history.json`)
+- Optional password **login**
+- No API key, no database: one JSON file, one container, about 60 MB RAM
 
-In der **Shell des Proxmox-Hosts** ausführen:
+## Install on Proxmox VE (one-liner)
+
+Run this in the **Proxmox host shell**:
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/yps008/neon-depot/main/install.sh)"
 ```
 
-Das Script fragt nach Container-ID, Speicher, IP (DHCP oder fest) und einem optionalen Passwort. Danach legt es einen **unprivilegierten Debian-LXC** an (Standard: 1 Kern, 512 MB RAM, 4 GB), installiert Docker und startet das Dashboard auf Port 80.
+The script asks for the container ID, storage, IP (DHCP or static) and an optional password, in English or German depending on your shell locale (force it with `UI_LANG=en`). It then creates an **unprivileged Debian LXC** (default: 1 core, 512 MB RAM, 4 GB disk), installs Docker and starts the dashboard on port 80.
 
-Ohne Rückfragen, alle Werte vorgegeben:
+Non-interactive, with all values preset:
 
 ```bash
-CTID=120 CT_IP=192.168.1.50/24 CT_GW=192.168.1.1 DEPOT_PASSWORD=geheim \
+CTID=120 CT_IP=192.168.1.50/24 CT_GW=192.168.1.1 DEPOT_PASSWORD=secret \
   bash -c "$(curl -fsSL https://raw.githubusercontent.com/yps008/neon-depot/main/install.sh)"
 ```
 
-| Variable | Standard | Bedeutung |
+| Variable | Default | Meaning |
 |---|---|---|
-| `CTID` | nächste freie ID | Container-ID |
+| `CTID` | next free ID | Container ID |
 | `CT_NAME` | `neon-depot` | Hostname |
-| `STORAGE` | `local-lvm` | Speicher für die Container-Platte |
-| `DISK_GB` / `CORES` / `RAM_MB` | `4` / `1` / `512` | Ressourcen |
-| `BRIDGE` | `vmbr0` | Netzwerk-Bridge |
-| `CT_IP` / `CT_GW` | `dhcp` / – | z. B. `192.168.1.50/24` und Gateway |
-| `DEPOT_PASSWORD` | leer | Passwort fürs Dashboard (Benutzer `depot`), leer = kein Login |
+| `STORAGE` | `local-lvm` | Storage for the container disk |
+| `DISK_GB` / `CORES` / `RAM_MB` | `4` / `1` / `512` | Resources |
+| `BRIDGE` | `vmbr0` | Network bridge |
+| `CT_IP` / `CT_GW` | `dhcp` / – | e.g. `192.168.1.50/24` and gateway |
+| `DEPOT_PASSWORD` | empty | Dashboard password (user `depot`), empty = no login |
+| `UI_LANG` | from locale | Installer language: `en` or `de` |
 
-**Update** (deine Daten bleiben erhalten):
+**Update** (your data is kept):
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/yps008/neon-depot/main/install.sh)" -- update <CTID>
 ```
 
-## Installation mit Docker (ohne Proxmox)
+## Install with Docker (without Proxmox)
 
 ```bash
-git clone https://github.com/yps008/neon-depot.git neon-depot
+git clone https://github.com/yps008/neon-depot.git
 cd neon-depot
-echo "DEPOT_PASSWORD=geheim" > .env    # optional
+echo "DEPOT_PASSWORD=secret" > .env    # optional
 docker compose up -d --build
 ```
 
-Danach erreichbar unter `http://<host>` (Port per `DEPOT_PORT` in `.env` änderbar).
+Then open `http://<host>`. Change the port with `DEPOT_PORT` in `.env`.
 
-## Bedienung
+## Usage
 
-1. **✎ Bearbeiten** öffnen und einen Wert suchen: Name, Kürzel oder ISIN, zum Beispiel `US0378331005`.
-2. **Stückzahl** und **Einstand je Stück in Euro** eintragen. Am einfachsten nimmst du den Einstandswert aus dem Depotauszug und teilst ihn durch die Stückzahl.
-3. Optional einen **News-Suchbegriff** setzen, wenn der Name zu allgemein ist (zum Beispiel „MSCI Inc“ statt „MSCI“).
-4. Laufband-Kürzel (Yahoo-Symbole) kommagetrennt eintragen, zum Beispiel `^GDAXI, ^GSPC, EURUSD=X, BTC-EUR, GC=F`.
+1. Open **✎ Edit** and search for a holding: name, ticker or ISIN, for example `US0378331005`.
+2. Enter the **number of shares** and the **cost per share in euros**. The easiest way is to take the cost value from your broker statement and divide it by the number of shares.
+3. Optionally set a **news search term** if the name is too generic (for example “MSCI Inc” instead of “MSCI”).
+4. Enter the ticker-tape symbols (Yahoo symbols), comma separated, for example `^GDAXI, ^GSPC, EURUSD=X, BTC-EUR, GC=F`.
+5. Switch the interface language top right (**DE / EN**). `?lang=en` in the URL works too.
 
-## Daten und Backup
+> Values are shown in euros. The base currency is not configurable yet.
 
-Alles liegt in `data/` (im LXC unter `/opt/neon-depot/data`):
+## Data and backup
 
-- `portfolio.json`: Positionen und Laufband
-- `history.json`: echter Depotwert je Tag
+Everything lives in `data/` (inside the LXC: `/opt/neon-depot/data`):
 
-Für ein Backup reicht diese Mappe. Bei Proxmox den Container einfach in den `vzdump`-Job aufnehmen.
+- `portfolio.json`: holdings and ticker tape
+- `history.json`: real portfolio value per day
 
-## Sicherheit
+Backing up this folder is enough. On Proxmox, simply add the container to your `vzdump` job.
 
-- Ohne `DEPOT_PASSWORD` ist das Dashboard für jeden im Netz lesbar und bearbeitbar. Gedacht ist es fürs **Heimnetz oder VPN** (zum Beispiel WireGuard).
-- Das Login nutzt HTTP Basic Auth. Wer es ins Internet stellt, sollte unbedingt **HTTPS** per Reverse Proxy davorschalten (Caddy, Nginx Proxy Manager, Traefik).
+## Security
 
-## Datenquellen und Hinweise
+- Without `DEPOT_PASSWORD`, anyone on your network can view and edit the dashboard. It is meant for your **home network or a VPN** (for example WireGuard).
+- The login uses HTTP Basic Auth. If you expose it to the internet, put **HTTPS** in front via a reverse proxy (Caddy, Nginx Proxy Manager, Traefik).
 
-- **Kurse:** Yahoo Finance über die **inoffizielle** öffentliche Schnittstelle, ohne Schlüssel. Deutsche Börsen sind teils ca. 15 Minuten verzögert, Fonds haben einen Kurs pro Tag. Die Schnittstelle kann sich ohne Vorwarnung ändern.
-- **News:** Google-News-RSS und Yahoo. Laut Google ist der Feed nur für die **private, nicht-kommerzielle Nutzung** in einem Feedreader freigegeben.
-- Das Projekt steht in keiner Verbindung zu Yahoo, Google oder den gezeigten Unternehmen. Alle Angaben ohne Gewähr.
-- **Keine Anlageberatung.** Es werden nur Kursdaten angezeigt.
+## Data sources and notes
 
-## Technik
+- **Quotes:** Yahoo Finance via the **unofficial** public endpoint, no key needed. German exchanges are partly delayed by about 15 minutes, and funds have one price per day. The endpoint may change without notice.
+- **News:** Google News RSS and Yahoo. According to Google, the feed is provided for **personal, non-commercial use** in a feed reader only.
+- This project is not affiliated with Yahoo, Google or any company shown. No warranty for any data.
+- **Not investment advice.** Only price data is displayed.
 
-Python 3.13 · FastAPI · httpx · Vanilla JS/SVG, ohne externe Bibliotheken oder CDNs im Browser.
+## Tech
 
-## English (short)
+Python 3.13 · FastAPI · httpx · vanilla JS/SVG, with no external libraries or CDNs in the browser.
 
-Self-hosted, neon-styled portfolio dashboard for Proxmox/Docker. Enter your holdings manually (search by name, ticker or ISIN). You get live quotes via Yahoo Finance, a total portfolio chart, allocation by position and currency, and news per holding in German and English. Install on a Proxmox host with the one-liner above, or use `docker compose up -d --build`. The UI is German. Display only, **not investment advice**.
-
-## Lizenz
+## License
 
 [MIT](LICENSE)

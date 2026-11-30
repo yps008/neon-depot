@@ -15,39 +15,40 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <div class="ticker" aria-label="Marktübersicht"><div class="track" id="ticker"></div></div>
+  <div class="ticker" data-i18n-aria="ticker"><div class="track" id="ticker"></div></div>
 
   <header class="top">
     <div class="brand">
       <svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><polyline points="4,22 11,15 17,19 28,7"/></svg>
       <span>NEON<b>//</b>DEPOT</span>
     </div>
-    <div class="status"><span class="dot" id="dot"></span><span id="stand">lädt …</span></div>
-    <button class="btn" id="editBtn" title="Positionen und Watchlist bearbeiten">✎<span class="lbl"> Bearbeiten</span></button>
+    <div class="status"><span class="dot" id="dot"></span><span id="stand" data-i18n="loading">lädt …</span></div>
+    <div class="seg uilang" id="uiLang" data-i18n-title="uiLang"><button data-u="de">DE</button><button data-u="en">EN</button></div>
+    <button class="btn" id="editBtn" data-i18n-title="editTitle">✎<span class="lbl" data-i18n="edit"> Bearbeiten</span></button>
   </header>
 
   <section class="kpis">
-    <div class="kpi"><label>Depotwert</label><div class="big" id="kValue">–</div><small id="kCost">&nbsp;</small></div>
-    <div class="kpi"><label>Heute</label><div class="big" id="kDay">–</div><small id="kDayPct">&nbsp;</small></div>
-    <div class="kpi"><label>Gesamt G/V</label><div class="big" id="kPnl">–</div><small id="kPnlPct">&nbsp;</small></div>
-    <div class="kpi"><label>Positionen</label><div class="big" id="kCount">–</div><small id="kBest">&nbsp;</small></div>
+    <div class="kpi"><label data-i18n="kValue">Depotwert</label><div class="big" id="kValue">–</div><small id="kCost">&nbsp;</small></div>
+    <div class="kpi"><label data-i18n="kDay">Heute</label><div class="big" id="kDay">–</div><small id="kDayPct">&nbsp;</small></div>
+    <div class="kpi"><label data-i18n="kPnl">Gesamt G/V</label><div class="big" id="kPnl">–</div><small id="kPnlPct">&nbsp;</small></div>
+    <div class="kpi"><label data-i18n="positions">Positionen</label><div class="big" id="kCount">–</div><small id="kBest">&nbsp;</small></div>
   </section>
 
   <main class="grid">
     <section class="panel p-pos">
-      <h2>Positionen</h2>
+      <h2 data-i18n="positions">Positionen</h2>
       <div class="tablewrap">
         <table id="posTable">
           <thead><tr>
-            <th>Wert</th><th class="r">Kurs</th><th class="r">Heute</th><th class="c hide-s">Intraday</th>
-            <th class="r hide-s">Stück</th><th class="r">Wert €</th><th class="r">G/V</th><th class="r hide-s">Anteil</th>
+            <th data-i18n="thName">Wert</th><th class="r" data-i18n="thPrice">Kurs</th><th class="r" data-i18n="kDay">Heute</th><th class="c hide-s" data-i18n="thIntraday">Intraday</th>
+            <th class="r hide-s" data-i18n="thShares">Stück</th><th class="r" data-i18n="thValue">Wert €</th><th class="r" data-i18n="thPnl">G/V</th><th class="r hide-s" data-i18n="thWeight">Anteil</th>
           </tr></thead>
           <tbody></tbody>
         </table>
       </div>
       <div class="empty" id="empty" hidden>
-        <p>Noch keine Positionen.</p>
-        <button class="btn glow" id="emptyBtn">+ Erste Position anlegen</button>
+        <p data-i18n="emptyText">Noch keine Positionen.</p>
+        <button class="btn glow" id="emptyBtn" data-i18n="emptyBtn">+ Erste Position anlegen</button>
       </div>
     </section>
 
@@ -55,8 +56,8 @@
       <div class="phead">
         <h2 id="chTitle">Chart</h2>
         <div class="seg" id="ranges">
-          <button data-r="1d" class="on">1T</button><button data-r="5d">5T</button><button data-r="1mo">1M</button>
-          <button data-r="6mo">6M</button><button data-r="1y">1J</button><button data-r="5y">5J</button>
+          <button data-r="1d" class="on" data-i18n="r1d">1T</button><button data-r="5d" data-i18n="r5d">5T</button><button data-r="1mo" data-i18n="r1mo">1M</button>
+          <button data-r="6mo" data-i18n="r6mo">6M</button><button data-r="1y" data-i18n="r1y">1J</button><button data-r="5y" data-i18n="r5y">5J</button>
         </div>
       </div>
       <div class="chMeta" id="chMeta">&nbsp;</div>
@@ -64,42 +65,42 @@
     </section>
 
     <aside class="panel p-alloc">
-      <h2>Aufteilung</h2>
+      <h2 data-i18n="alloc">Aufteilung</h2>
       <div class="alloc"><svg id="donut" viewBox="0 0 200 200"></svg><ul id="legend"></ul></div>
-      <h3 class="sub">Nach Währung</h3>
+      <h3 class="sub" data-i18n="byCurrency">Nach Währung</h3>
       <ul id="curr" class="curr"></ul>
     </aside>
 
     <aside class="panel p-news">
       <div class="phead">
         <h2>News</h2>
-        <div class="seg" id="langs"><button data-l="all" class="on">Alle</button><button data-l="de">DE</button><button data-l="en">EN</button></div>
+        <div class="seg" id="langs"><button data-l="all" class="on" data-i18n="all">Alle</button><button data-l="de">DE</button><button data-l="en">EN</button></div>
       </div>
       <div class="chips" id="chips"></div>
-      <ul class="news" id="news"><li class="muted">lädt …</li></ul>
+      <ul class="news" id="news"><li class="muted" data-i18n="loading">lädt …</li></ul>
     </aside>
   </main>
 
-  <footer>Nur Darstellung von Kursdaten, keine Anlageberatung · Kurse: Yahoo Finance (teils verzögert) · News: Google News, Yahoo</footer>
+  <footer data-i18n="footer">Nur Darstellung von Kursdaten, keine Anlageberatung · Kurse: Yahoo Finance (teils verzögert) · News: Google News, Yahoo</footer>
 
   <dialog id="editor">
     <form method="dialog" class="ed">
-      <div class="phead"><h2>Positionen bearbeiten</h2><button class="x" value="cancel" title="Schließen">✕</button></div>
+      <div class="phead"><h2 data-i18n="edTitle">Positionen bearbeiten</h2><button class="x" value="cancel" data-i18n-title="close">✕</button></div>
       <div class="searchbox">
-        <input id="q" placeholder="Wert suchen: Name, Kürzel oder ISIN (z. B. Siemens, AAPL, US0378331005) …" autocomplete="off">
+        <input id="q" data-i18n-ph="searchPh" placeholder="Wert suchen: Name, Kürzel oder ISIN (z. B. Siemens, AAPL, US0378331005) …" autocomplete="off">
         <ul id="sugg" hidden></ul>
       </div>
       <div class="edtable">
-        <div class="edhead"><span>Kürzel</span><span>Name</span><span>Stück</span><span>Einstand/Stk (€)</span><span>News-Suchbegriff</span><span></span></div>
+        <div class="edhead"><span data-i18n="edSym">Kürzel</span><span>Name</span><span data-i18n="thShares">Stück</span><span data-i18n="edBuy">Einstand/Stk (€)</span><span data-i18n="edNq">News-Suchbegriff</span><span></span></div>
         <div id="edRows"></div>
       </div>
-      <label class="wl">Laufband (Yahoo-Kürzel, durch Komma getrennt)
+      <label class="wl"><span data-i18n="edWatch">Laufband (Yahoo-Kürzel, durch Komma getrennt)</span>
         <input id="watch" placeholder="^GDAXI, ^GSPC, EURUSD=X, BTC-EUR">
       </label>
-      <p class="hint">Einstand bitte in Euro je Stück, so wie er im Depotauszug steht. News-Suchbegriff ist optional, sonst wird der Name verwendet.</p>
+      <p class="hint" data-i18n="edHint">Einstand bitte in Euro je Stück, so wie er im Depotauszug steht. News-Suchbegriff ist optional, sonst wird der Name verwendet.</p>
       <div class="edfoot">
-        <button class="btn" value="cancel">Abbrechen</button>
-        <button class="btn glow" id="saveBtn" value="default">Speichern</button>
+        <button class="btn" value="cancel" data-i18n="cancel">Abbrechen</button>
+        <button class="btn glow" id="saveBtn" value="default" data-i18n="save">Speichern</button>
       </div>
     </form>
   </dialog>
