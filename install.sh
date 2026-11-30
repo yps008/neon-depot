@@ -9,7 +9,12 @@
 #   CTID=120 CT_IP=192.168.1.50/24 CT_GW=192.168.1.1 bash install.sh
 set -euo pipefail
 
+# Host-Locale (z. B. de_DE) gibt es im frischen Debian-LXC nicht -> neutrale UTF-8-Locale fuer alle pct-exec-Aufrufe
+export LC_ALL=C.UTF-8 LANG=C.UTF-8
+unset LANGUAGE
+
 REPO_URL="${REPO_URL:-https://github.com/yps008/neon-depot.git}"
+RAW_URL="https://raw.githubusercontent.com/yps008/neon-depot/main/install.sh"
 APP_DIR="/opt/neon-depot"
 
 C='\033[1;36m'; P='\033[1;35m'; G='\033[1;32m'; R='\033[1;31m'; N='\033[0m'
@@ -29,7 +34,7 @@ command -v pct >/dev/null || die "pct nicht gefunden - das Script laeuft nur auf
 # ---------- Update-Modus ----------
 if [[ "${1:-}" == "update" ]]; then
   CTID="${2:-${CTID:-}}"
-  [[ -n "$CTID" ]] || die "Aufruf: install.sh update <CTID>"
+  [[ -n "$CTID" ]] || die "Aufruf: bash -c \"\$(curl -fsSL $RAW_URL)\" -- update <CTID>"
   msg "Aktualisiere NEON//DEPOT in CT $CTID ..."
   pct exec "$CTID" -- bash -c "cd $APP_DIR && git pull --ff-only && docker compose up -d --build && docker image prune -f >/dev/null"
   ok "Aktualisiert. Deine Daten in $APP_DIR/data bleiben erhalten."
@@ -123,4 +128,5 @@ echo
 ok "NEON//DEPOT ist bereit:  ${C}http://${IP}${N}"
 [[ -n "$DEPOT_PASSWORD" ]] && echo -e "   Login: Benutzer ${C}depot${N}, Passwort wie eingegeben."
 echo -e "   Positionen unter ✎ Bearbeiten eintragen (Suche per Name, Kuerzel oder ISIN)."
-echo -e "   Update spaeter mit:  ${C}bash install.sh update ${CTID}${N}"
+echo -e "   Update spaeter mit:"
+echo -e "   ${C}bash -c \"\$(curl -fsSL ${RAW_URL})\" -- update ${CTID}${N}"
